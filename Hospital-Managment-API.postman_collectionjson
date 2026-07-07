@@ -1,0 +1,187 @@
+{
+  "info": {
+    "name": "Hospital Management API",
+    "_postman_id": "b7e2a6a0-1c2d-4e5f-9a1b-hospital0001",
+    "description": "Postman collection for the Hospital Management REST API. Covers patient registration (create), listing with pagination/search, single-record retrieval, updates, deletion, and validation error cases.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Patient (Success)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"John Doe\",\n  \"phone\": \"9876543210\",\n  \"address\": \"123 Main Street, Springfield\",\n  \"visit_date\": \"15-07-2026\",\n  \"doctor_reference\": \"Dr. Smith\",\n  \"disease\": \"Common Cold\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/patients",
+          "host": ["{{base_url}}"],
+          "path": ["patients"]
+        },
+        "description": "Registers a new patient with all valid fields. Expected response: 201 Created with the new patient record."
+      },
+      "response": []
+    },
+    {
+      "name": "Create Patient (Missing Fields -> 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jane Doe\",\n  \"phone\": \"9876543210\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/patients",
+          "host": ["{{base_url}}"],
+          "path": ["patients"]
+        },
+        "description": "Sends a request missing several required fields. Expected response: 400 Bad Request with an error message listing the missing fields."
+      },
+      "response": []
+    },
+    {
+      "name": "Create Patient (Invalid Phone -> 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jane Doe\",\n  \"phone\": \"12345\",\n  \"address\": \"456 Elm Street\",\n  \"visit_date\": \"15-07-2026\",\n  \"doctor_reference\": \"Dr. Adams\",\n  \"disease\": \"Flu\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/patients",
+          "host": ["{{base_url}}"],
+          "path": ["patients"]
+        },
+        "description": "Sends a phone number that is not exactly 10 digits. Expected response: 400 Bad Request with a phone validation error."
+      },
+      "response": []
+    },
+    {
+      "name": "Create Patient (Invalid Date -> 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jane Doe\",\n  \"phone\": \"9876543210\",\n  \"address\": \"456 Elm Street\",\n  \"visit_date\": \"2026/07/15\",\n  \"doctor_reference\": \"Dr. Adams\",\n  \"disease\": \"Flu\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/patients",
+          "host": ["{{base_url}}"],
+          "path": ["patients"]
+        },
+        "description": "Sends a visit_date that does not match DD-MM-YYYY format. Expected response: 400 Bad Request with a date validation error."
+      },
+      "response": []
+    },
+    {
+      "name": "Read All Patients",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/patients",
+          "host": ["{{base_url}}"],
+          "path": ["patients"]
+        },
+        "description": "Fetches all patients using the default pagination (page=1, limit=5), sorted by registered_at descending."
+      },
+      "response": []
+    },
+    {
+      "name": "Read All Patients with Pagination",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/patients?page=2&limit=5",
+          "host": ["{{base_url}}"],
+          "path": ["patients"],
+          "query": [
+            { "key": "page", "value": "2" },
+            { "key": "limit", "value": "5" }
+          ]
+        },
+        "description": "Fetches page 2 of patients, 5 per page."
+      },
+      "response": []
+    },
+    {
+      "name": "Read All Patients with Search",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/patients?search=fever",
+          "host": ["{{base_url}}"],
+          "path": ["patients"],
+          "query": [
+            { "key": "search", "value": "fever" }
+          ]
+        },
+        "description": "Searches patients by name, doctor reference, or disease (case-insensitive)."
+      },
+      "response": []
+    },
+    {
+      "name": "Read Single Patient",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/patients/{{patient_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["patients", "{{patient_id}}"]
+        },
+        "description": "Fetches a single patient by id. Returns 404 if the patient does not exist."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Patient",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"John Doe Updated\",\n  \"phone\": \"9876543210\",\n  \"address\": \"789 Oak Avenue\",\n  \"visit_date\": \"20-07-2026\",\n  \"doctor_reference\": \"Dr. Lee\",\n  \"disease\": \"Recovered - Follow up\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/patients/{{patient_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["patients", "{{patient_id}}"]
+        },
+        "description": "Updates an existing patient's details. Returns 404 if the patient does not exist, or 400 on validation errors."
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Patient",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/patients/{{patient_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["patients", "{{patient_id}}"]
+        },
+        "description": "Deletes a patient by id. Returns 404 if the patient does not exist, otherwise a success message."
+      },
+      "response": []
+    }
+  ]
+}
